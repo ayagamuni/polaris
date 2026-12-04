@@ -1,0 +1,74 @@
+1. Big picture (1 min)
+Users:
+The Initiator raises a CAR.
+The Owner contains the problem, finds the root cause and fixes it.
+The Approver verifies and closes it.
+Auditors read the history.
+Flow: Draft → Open → Containment → Root cause → Corrective action → Verification → Closed, plus reject and cancel.
+Principles: every change is audited, evidence (attachments) stays private, and email never blocks a user's action.
+2. Technology stack (1 min)
+Backend: .NET 11 with ASP.NET Core Minimal APIs and EF Core 11.
+Database: SQL Server, with a sequence for CAR numbers and rowversion for concurrency.
+Frontend: Angular 22.
+Orchestration: .NET Aspire starts everything with one command.
+Cross-cutting: local login or Google/Microsoft sign-in with app-managed roles, a private file store, notification email behind IEmailSender, and OpenTelemetry into App Insights.
+Be ready for this question: the hackathon rules name .NET 10. If a judge asks, say you have tech-lead approval and a decision note. If you don't have approval yet, get it before the demo.
+3. Layered architecture (2 min), the key slide
+Walk top to bottom: Angular → Controllers → Service layer → Repository → DbContext → SQL Server.
+Controllers are thin: auth, DTOs, no database access.
+Services hold the use cases and call CarWorkflow.
+Repository interfaces live in the Domain, which depends on nothing. EF Core implements them in Infrastructure.
+Say this clearly: "A controller can never reach the database. That is enforced by project references, and a test checks it."
+Why it matters: tests use fake repositories, so workflow rules run in milliseconds. IUnitOfWork commits the change, its history row and its outbox rows in one transaction.
+4. Runtime view (1 min)
+It is one app on one developer machine, with SQL Server, a private file store and email as external pieces.
+The OutboxDispatcher and ReminderJob run as background services inside the app.
+Solid arrows are synchronous. Dashed arrows are asynchronous or telemetry, so they can never fail a user action.
+5. Workflow state machine (1.5 min)
+One table defines the transitions T1–T8: who can do each one, and which fields must be filled first.
+Anything not in the table is refused with 409. The UI only shows the actions the API says are allowed, so rules are never duplicated.
+Example: the Owner cannot close a CAR, and the Approver cannot skip Verification.
+6. Data model (1 min)
+Four tables: Car, CarHistory (append-only), CarAttachment (soft delete, GUID file names) and NotificationOutbox (unique DedupKey).
+CAR numbers come from a database sequence, never max+1 in code.
+rowversion gives optimistic concurrency, so two people editing at once get a clear "reload" message.
+7. What happens on "Close" (1.5 min)
+
+Follow the numbered steps in the sequence diagram:
+
+The controller checks the session and role.
+The service asks CarWorkflow whether T6 is allowed, and whether the verification notes are present.
+In one transaction, the repository saves the Car (checking RowVersion), writes the history row and writes the outbox rows.
+The user gets a 200 response, or a 409.
+The dispatcher sends the email later, with retries. A send failure never touches the user's action.
+8. Security (1.5 min)
+Auth: every /api/* route requires authentication, roles are checked on the server, and an endpoint-security test scans every route.
+Secrets and data: no secrets in code (user-secrets) and synthetic data only ("Acme Rockets", @acme.test).
+Audit: history is written in the same transaction, and the app's database user cannot update or delete it.
+Notifications: non-production mail is redirected to a test mailbox, and messages contain no long text.
+Attachments:
+25 MB and 20-file limits.
+Extension allow-list plus a magic-byte check.
+GUID file names.
+Download only through the API.
+9. API and UI (1 min)
+Nine routes under /api/v1, documented in OpenAPI. Errors use ProblemDetails (400, 401, 403, 404, 409).
+The Angular app has core/, features/ and shared/ folders.
+The detail page builds its buttons from the API's allowed actions.
+Accessibility: labels, keyboard use, status as text, not colour alone.
+10. Test strategy (1 min)
+Rules are failing tests, not wiki sentences.
+Endpoint security, workflow contract, concurrency, attachments, notifications, reminders (fake clock) and audit, each traced to requirement IDs.
+Tests use fakes and hold no email credentials. No test was removed or skipped to make the build pass.
+Closing (30 sec)
+
+"We chose a smaller scope and proved it. The workflow is enforced on the server, history can't drift, and failures never block users."
+
+Likely judge questions and short answers
+What happens when two people edit at once? rowversion makes the second save return 409 "reload".
+How do you stop a malicious file? Extension and magic-byte checks, a GUID name, private storage and API-only download.
+How do you prove history and the change can't diverge? They are written in the same transaction, and history is append-only.
+How do you test reminders without waiting a day? Use FakeTimeProvider, and a second run adds no outbox rows because of the dedup key.
+What did you cut? State it honestly. Mention anything you didn't finish, such as Teams notifications if you dropped them.
+
+If you want, I can turn this into a slide deck or a one-page cheat sheet you can keep next to you.

@@ -1,0 +1,11 @@
+@PolarisCar.Api_HostAddress = http://localhost:5052
+
+GET {{PolarisCar.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{PolarisCar.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
