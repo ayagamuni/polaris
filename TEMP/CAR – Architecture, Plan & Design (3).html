@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CAR – Architecture, Plan &amp; Design</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f7f8fa;--card:#fff;--ink:#14213d;--mut:#5b6577;--line:#cfd6e2;--a:#2557d6;--a2:#e8eefc;--g:#127a4f;--g2:#e1f5ec;--o:#b45309;--o2:#fdf0dc;--r:#b42318;--r2:#fde8e6;--p:#6d3fc4;--p2:#efe8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#171e2e;--ink:#e8ecf5;--mut:#9aa6bd;--line:#2c3750;--a:#7aa2ff;--a2:#1b2a4d;--g:#4cd29a;--g2:#12332a;--o:#f2b05e;--o2:#38280f;--r:#ff8a7d;--r2:#3b1a17;--p:#b695f5;--p2:#2b2047}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#171e2e;--ink:#e8ecf5;--mut:#9aa6bd;--line:#2c3750;--a:#7aa2ff;--a2:#1b2a4d;--g:#4cd29a;--g2:#12332a;--o:#f2b05e;--o2:#38280f;--r:#ff8a7d;--r2:#3b1a17;--p:#b695f5;--p2:#2b2047}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:0 18px 60px}
+header{padding:40px 0 18px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);margin:0 0 6px;line-height:1.15}
+.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+nav a{font-size:.82rem;padding:5px 11px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;background:var(--card)}
+nav a:hover{border-color:var(--a)}
+section{margin-top:44px}
+h2{font-size:1.4rem;margin:0 0 4px}h2 span{color:var(--a);margin-right:8px}
+.lead{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid .card h3{margin:0 0 4px;font-size:1rem}.grid .card p{margin:0;color:var(--mut);font-size:.9rem}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:4px}
+.t-a{background:var(--a2);color:var(--a)}.t-g{background:var(--g2);color:var(--g)}.t-o{background:var(--o2);color:var(--o)}.t-r{background:var(--r2);color:var(--r)}.t-p{background:var(--p2);color:var(--p)}
+.fig{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.fig svg{display:block;min-width:640px;width:100%;height:auto}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+svg .m{fill:var(--mut);font-size:11px}svg .b{font-weight:700}
+svg .bx{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .ba{fill:var(--a2);stroke:var(--a);stroke-width:1.5}svg .bg{fill:var(--g2);stroke:var(--g);stroke-width:1.5}
+svg .bo{fill:var(--o2);stroke:var(--o);stroke-width:1.5}svg .bp{fill:var(--p2);stroke:var(--p);stroke-width:1.5}
+svg .br{fill:var(--r2);stroke:var(--r);stroke-width:1.5}
+svg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}svg .ld{stroke:var(--mut);stroke-width:1.2;fill:none;stroke-dasharray:5 4}
+svg .lr{stroke:var(--r);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--a2);color:var(--a);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+.tw{overflow-x:auto}.tw table{min-width:560px}
+code{font:.85em ui-monospace,Consolas,monospace;background:var(--a2);color:var(--a);padding:1px 5px;border-radius:5px}
+.note{border-left:4px solid var(--o);background:var(--o2);padding:12px 14px;border-radius:8px;margin:14px 0;font-size:.92rem}
+.note.r{border-color:var(--r);background:var(--r2)}
+.tl{display:grid;gap:6px;font-size:.84rem}
+.tl .row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center}
+.tl .bar{border-radius:8px;padding:6px 10px;border:1px solid}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+footer{margin-top:50px;color:var(--mut);font-size:.82rem;text-align:center}
+</style></head><body><div class="w">
+<header>
+<span class="tag t-a">Hackathon design pack</span><span class="tag t-g">.NET 11 · Angular 22 · SQL Server</span>
+<h1>CAR – Corrective Action Request</h1>
+<nav><a href="#why">1 Big picture</a><a href="#stack">2 Stack</a><a href="#clean">3 Clean architecture</a><a href="#runtime">4 Runtime</a><a href="#flow">5 Workflow</a><a href="#data">6 Data</a><a href="#seq">7 Request flow</a><a href="#sec">8 Security</a><a href="#api">9 API &amp; UI</a><a href="#test">10 Tests</a></nav>
+</header>
+
+<section id="why"><h2><span>1</span>The big picture</h2>
+<p class="lead">CAR makes every quality problem go through one controlled, audited path: raise it, own it, fix it, prove the fix, close it.</p>
+<div class="grid">
+<div class="card"><h3>👥 Who</h3><p>Initiator raises. Owner contains, finds root cause, fixes. Approver verifies and closes. Auditors read history.</p></div>
+<div class="card"><h3>🔁 Workflow</h3><p>Draft → Open → Containment → Root Cause → Corrective Action → Verification → Closed (plus reject and cancel).</p></div>
+<div class="card"><h3>🧾 Evidence</h3><p>Every change is audited in the same transaction. Attachments stay private and go through the API only.</p></div>
+<div class="card"><h3>🔔 Notify</h3><p>Email via an outbox, so a failed send never blocks the user.</p></div>
+</div>
+</section>
+
+<section id="stack"><h2><span>2</span>Technology stack</h2>
+<p class="lead">Your chosen stack, mapped to the project rules.</p>
+<div class="tw"><table><tr><th>Layer</th><th>Choice</th><th>Why / rule</th></tr>
+<tr><td>Backend</td><td>.NET 11, C#, ASP.NET Core Minimal APIs</td><td>Fast, OpenAPI built in, easy to test</td></tr>
+<tr><td>ORM</td><td>EF Core 11, explicit migrations</td><td>Not applied at app startup</td></tr>
+<tr><td>Database</td><td>SQL Server (Docker container)</td><td>Sequence for CAR numbers, <code>rowversion</code> for concurrency, <code>datetimeoffset</code> for UTC</td></tr>
+<tr><td>Frontend</td><td>Angular 22, standalone components, signals</td><td>Meets "Angular 20+"</td></tr>
+<tr><td>Orchestration</td><td>.NET Aspire (AppHost)</td><td>One command starts app + SQL</td></tr>
+<tr><td>Auth</td><td>Pick one: ASP.NET Core Identity (local login), Google, or Microsoft personal</td><td>app-managed roles</td></tr>
+<tr><td>Files</td><td>Local private folder behind <code>IAttachmentStore</code></td><td>Simplest; swappable behind the interface</td></tr>
+<tr><td>Messaging</td><td>Notification email</td><td>Behind <code>IEmailSender</code>; fake sender in tests</td></tr>
+<tr><td>Telemetry</td><td>OpenTelemetry → Application Insights</td><td>Health at <code>/health</code>, <code>/health/ready</code></td></tr>
+<tr><td>Tests</td><td>xUnit, WebApplicationFactory, fakes </td><td>Required B4 tests</td></tr></table></div>
+</section>
+
+<section id="clean"><h2><span>3</span>Clean architecture</h2>
+<p class="lead">Dependencies point inward. The domain knows nothing about the web, the database or Azure, so workflow rules are tested in milliseconds.</p>
+<div class="fig"><svg viewBox="0 0 760 400" role="img" aria-label="Concentric clean architecture layers: Domain in the centre, Application around it, Infrastructure and Web outside">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--mut)"/></marker></defs>
+<rect x="10" y="10" width="470" height="380" rx="22" class="bp"/><text x="28" y="34" class="b">Outer ring: Infrastructure and Web (details, replaceable)</text>
+<rect x="60" y="56" width="370" height="290" rx="20" class="ba"/><text x="78" y="80" class="b">Application (use cases)</text>
+<rect x="110" y="104" width="270" height="200" rx="18" class="bg"/><text x="128" y="128" class="b">Domain (pure C#, no dependencies)</text>
+<text x="128" y="154">CarWorkflow (state machine)</text><text x="128" y="174">NotificationRules (table)</text><text x="128" y="194">Attachment rules (size, type)</text><text x="128" y="214">Car, CarHistory, Outbox entities</text>
+<text x="128" y="244" class="m">Needs nothing: no EF, no ASP.NET</text><text x="128" y="262" class="m">Defines interfaces: ICurrentUser, TimeProvider,</text><text x="128" y="278" class="m">IAttachmentStore, IEmailSender</text>
+<text x="78" y="326" class="m">Handlers: CreateCar, Transition, Upload, Dashboard, authorise</text>
+<text x="28" y="372" class="m">Infrastructure: EF Core 11 · audit · file store · notification email · dispatcher · reminder job</text>
+<rect x="520" y="40" width="230" height="60" rx="12" class="bx"/><text x="535" y="66" class="b">Angular 22 UI</text><text x="535" y="86" class="m">only talks to /api/v1</text>
+<rect x="520" y="130" width="230" height="60" rx="12" class="bo"/><text x="535" y="156" class="b">Car.Web (API)</text><text x="535" y="176" class="m">endpoints, auth, ProblemDetails</text>
+<rect x="520" y="220" width="230" height="60" rx="12" class="bp"/><text x="535" y="246" class="b">Car.Infrastructure</text><text x="535" y="266" class="m">implements the interfaces</text>
+<rect x="520" y="310" width="230" height="60" rx="12" class="bg"/><text x="535" y="336" class="b">Car.Domain</text><text x="535" y="356" class="m">depends on nothing</text>
+<path d="M635 100 V128" class="ln" marker-end="url(#ar)"/><path d="M635 190 V218" class="ln" marker-end="url(#ar)"/><path d="M635 280 V308" class="ln" marker-end="url(#ar)"/>
+<text x="645" y="118" class="m">calls</text><text x="645" y="208" class="m">uses</text><text x="645" y="298" class="m">implements</text></svg></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><h3>Rule 1</h3><p>Controllers never touch the database. They call a service; only repositories use the <code>DbContext</code>.</p></div>
+<div class="card"><h3>Rule 2</h3><p>Services depend on repository interfaces, so tests swap in fake repositories.</p></div>
+<div class="card"><h3>Rule 3</h3><p>Workflow lives in one class. Transitions are commands (<code>POST …/transitions</code>), never a free edit of <code>status</code>.</p></div>
+</div></section>
+
+<section id="runtime"><h2><span>4</span>Runtime view</h2>
+<p class="lead">One deployable app on a developer machine. External services are integrations, not hosting.</p>
+<div class="fig"><svg viewBox="0 0 760 320" role="img" aria-label="Runtime components">
+<rect x="10" y="120" width="120" height="70" rx="12" class="bx"/><text x="30" y="150" class="b">Browser</text><text x="30" y="170" class="m">Edge / Chrome</text>
+<rect x="175" y="30" width="330" height="270" rx="16" class="ba"/><text x="192" y="55" class="b">CAR Web App (localhost HTTPS)</text>
+<rect x="195" y="70" width="140" height="44" rx="8" class="bx"/><text x="205" y="97">Angular 22 (static)</text>
+<rect x="345" y="70" width="140" height="44" rx="8" class="bo"/><text x="355" y="97">/api/v1 + OpenAPI</text>
+<rect x="195" y="130" width="290" height="44" rx="8" class="bg"/><text x="205" y="157">Service layer + Domain (rules)</text>
+<rect x="195" y="190" width="140" height="44" rx="8" class="bp"/><text x="205" y="217">OutboxDispatcher</text>
+<rect x="345" y="190" width="140" height="44" rx="8" class="bp"/><text x="355" y="217">ReminderJob (daily)</text>
+<text x="195" y="262" class="m">Both are BackgroundServices, run while</text><text x="195" y="278" class="m">the local app is running (single instance)</text>
+<rect x="560" y="20" width="190" height="50" rx="10" class="bg"/><text x="574" y="42" class="b">SQL Server</text><text x="574" y="60" class="m">CARs · history · outbox</text>
+<rect x="560" y="85" width="190" height="50" rx="10" class="bx"/><text x="574" y="107" class="b">Private file store</text><text x="574" y="125" class="m">GUID names, no public links</text>
+<rect x="560" y="150" width="190" height="50" rx="10" class="bo"/><text x="574" y="172" class="b">Notification email</text><text x="574" y="190" class="m">redirected to test mailbox</text>
+<rect x="560" y="215" width="190" height="40" rx="10" class="bx"/><text x="574" y="240" class="b">App Insights</text>
+<path d="M130 155 H173" class="ln" marker-end="url(#ar)"/><path d="M505 100 H540 V45 H558" class="ln" marker-end="url(#ar)"/><path d="M505 150 H540 V110 H558" class="ln" marker-end="url(#ar)"/>
+<path d="M485 212 H540 V175 H558" class="ld" marker-end="url(#ar)"/><path d="M505 235 H558" class="ld" marker-end="url(#ar)"/></svg></div>
+<p class="lead" style="margin-top:8px">Solid arrows: synchronous. Dashed: asynchronous or telemetry, so they can never fail a user action.</p></section>
+
+<section id="flow"><h2><span>5</span>Workflow state machine</h2>
+<p class="lead">The single source of truth. Anything not in this table is rejected with 409.</p>
+<div class="fig"><svg viewBox="0 0 900 250" role="img" aria-label="CAR workflow states">
+<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="var(--mut)"/></marker></defs>
+<g class="b"><rect x="8" y="50" width="100" height="44" rx="22" class="bx"/><text x="36" y="77">Draft</text>
+<rect x="132" y="50" width="100" height="44" rx="22" class="ba"/><text x="165" y="77">Open</text>
+<rect x="256" y="50" width="116" height="44" rx="22" class="ba"/><text x="272" y="77">Containment</text>
+<rect x="396" y="50" width="130" height="44" rx="22" class="ba"/><text x="408" y="77">Root cause</text>
+<rect x="550" y="50" width="130" height="44" rx="22" class="ba"/><text x="560" y="77">Corrective act.</text>
+<rect x="704" y="50" width="100" height="44" rx="22" class="bo"/><text x="718" y="77">Verification</text>
+<rect x="828" y="50" width="64" height="44" rx="22" class="bg"/><text x="838" y="77">Closed</text>
+<rect x="400" y="190" width="130" height="44" rx="22" class="br"/><text x="425" y="217">Cancelled</text></g>
+<path d="M108 72 H130" class="ln" marker-end="url(#ar2)"/><path d="M232 72 H254" class="ln" marker-end="url(#ar2)"/><path d="M372 72 H394" class="ln" marker-end="url(#ar2)"/><path d="M526 72 H548" class="ln" marker-end="url(#ar2)"/><path d="M680 72 H702" class="ln" marker-end="url(#ar2)"/><path d="M804 72 H826" class="ln" marker-end="url(#ar2)"/>
+<path d="M754 96 V130 H615 V96" class="lr" marker-end="url(#ar2)"/><text x="620" y="124" class="m">T7 reject (comment)</text>
+<path d="M300 96 V160 H465 V188" class="lr" marker-end="url(#ar2)"/><text x="330" y="176" class="m">T8 any open state → cancel (Approver + comment)</text>
+<text x="10" y="30" class="m">T1 Initiator</text><text x="140" y="30" class="m">T2 Owner</text><text x="268" y="30" class="m">T3 Owner</text><text x="408" y="30" class="m">T4 Owner</text><text x="568" y="30" class="m">T5 Owner</text><text x="716" y="30" class="m">T6 Approver</text></svg></div>
+<div class="tw" style="margin-top:12px"><table><tr><th>ID</th><th>Transition</th><th>Who</th><th>Required</th><th>Email</th></tr>
+<tr><td>T1</td><td>Draft → Open</td><td>Initiator</td><td>All core fields, owner, approver, due date ≥ today</td><td>Owner, Approver</td></tr>
+<tr><td>T2</td><td>Open → Containment</td><td>Owner</td><td>–</td><td>–</td></tr>
+<tr><td>T3</td><td>→ Root cause</td><td>Owner</td><td>Containment action</td><td>–</td></tr>
+<tr><td>T4</td><td>→ Corrective action</td><td>Owner</td><td>Root cause</td><td>–</td></tr>
+<tr><td>T5</td><td>→ Verification</td><td>Owner</td><td>Corrective action plan</td><td>Approver</td></tr>
+<tr><td>T6</td><td>→ Closed</td><td>Approver</td><td>Verification notes</td><td>Initiator, Owner</td></tr>
+<tr><td>T7</td><td>Verification → Corrective action</td><td>Approver</td><td>Comment</td><td>Owner</td></tr>
+<tr><td>T8</td><td>Any open → Cancelled</td><td>Approver</td><td>Comment</td><td>Initiator, Owner</td></tr></table></div></section>
+
+<section id="data"><h2><span>6</span>Data model</h2>
+<p class="lead">Four tables carry the whole MVP. History is append-only; the outbox is written in the same transaction as the change.</p>
+<div class="fig"><svg viewBox="0 0 800 330" role="img" aria-label="Entity relationship diagram">
+<rect x="270" y="20" width="260" height="190" rx="12" class="ba"/><text x="285" y="44" class="b">Car</text>
+<text x="285" y="66">Id · Number (CAR-YYYY-NNNN, sequence)</text><text x="285" y="84">Title · Description · Source · Severity</text><text x="285" y="102">Plant · Line · PartNumber</text><text x="285" y="120">Status · OwnerId · ApproverId · InitiatorId</text><text x="285" y="138">DueDate · CreatedAt · ClosedAt</text><text x="285" y="156">Containment · RootCause · ActionPlan</text><text x="285" y="174">VerificationNotes</text><text x="285" y="196" class="m">RowVersion (optimistic concurrency → 409)</text>
+<rect x="10" y="20" width="220" height="130" rx="12" class="bx"/><text x="25" y="44" class="b">AppUser</text><text x="25" y="66">Id · DisplayName · Email</text><text x="25" y="84">Roles: Initiator / Owner / Approver</text><text x="25" y="104" class="m">Admin or bootstrap grants roles</text><text x="25" y="122" class="m">No self-granting</text>
+<rect x="570" y="20" width="220" height="110" rx="12" class="bg"/><text x="585" y="44" class="b">CarHistory (append-only)</text><text x="585" y="66">CarId · Timestamp · UserId</text><text x="585" y="84">Action · From → To</text><text x="585" y="102">Field · Old · New · Comment</text>
+<rect x="570" y="160" width="220" height="150" rx="12" class="bp"/><text x="585" y="184" class="b">CarAttachment</text><text x="585" y="206">FileName (display only)</text><text x="585" y="224">StoredName (GUID) · Sha256</text><text x="585" y="242">ContentType · SizeBytes</text><text x="585" y="260">UploadedBy/At</text><text x="585" y="278">DeletedBy/At (soft delete)</text>
+<rect x="270" y="235" width="260" height="85" rx="12" class="bo"/><text x="285" y="259" class="b">NotificationOutbox</text><text x="285" y="279">Channel · Recipient · PayloadJson</text><text x="285" y="297">Attempts · NextAttemptAt · SentAt</text><text x="285" y="313" class="m">DedupKey UNIQUE</text>
+<path d="M230 85 H268" class="ln"/><path d="M530 70 H568" class="ln"/><path d="M530 190 H568" class="ln"/><path d="M400 210 V233" class="ln"/>
+<text x="233" y="78" class="m">1</text><text x="545" y="64" class="m">∞</text><text x="545" y="184" class="m">∞</text><text x="406" y="226" class="m">∞</text></svg></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><h3>Safe numbering</h3><p>SQL Server <code>SEQUENCE</code>, never max+1 in code.</p></div>
+<div class="card"><h3>Immutable history</h3><p>App DB user has no UPDATE/DELETE on <code>CarHistory</code>.</p></div>
+<div class="card"><h3>Dedup</h3><p>Key like <code>overdue:{car}:{date}:{recipient}</code>.</p></div>
+<div class="card"><h3>Indexes</h3><p>Status, DueDate, OwnerId, Plant.</p></div></div></section>
+
+<section id="seq"><h2><span>7</span>What happens when the Approver clicks "Close"</h2>
+<p class="lead">The most likely judge question (T1.1). Everything inside the transaction succeeds or fails together.</p>
+<div class="fig"><svg viewBox="0 0 820 400" role="img" aria-label="Sequence diagram for closing a CAR">
+<g class="b"><rect x="10" y="10" width="110" height="32" rx="8" class="bx"/><text x="38" y="31">Angular</text>
+<rect x="170" y="10" width="110" height="32" rx="8" class="bo"/><text x="195" y="31">Controller</text>
+<rect x="330" y="10" width="130" height="32" rx="8" class="bg"/><text x="365" y="31">Service</text>
+<rect x="510" y="10" width="110" height="32" rx="8" class="bp"/><text x="528" y="31">Repo + SQL</text>
+<rect x="670" y="10" width="130" height="32" rx="8" class="ba"/><text x="680" y="31">Dispatcher</text></g>
+<path d="M65 42 V390 M225 42 V390 M395 42 V390 M565 42 V390 M735 42 V390" class="ld"/>
+<path d="M65 75 H223" class="ln" marker-end="url(#ar)"/><text x="75" y="68" class="m">POST /transitions {Closed, notes}</text>
+<text x="232" y="100" class="m">1 session user → roles, 401/403</text>
+<path d="M225 115 H393" class="ln" marker-end="url(#ar)"/><text x="235" y="108" class="m">2 controller calls service</text>
+<text x="402" y="140" class="m">3 Verification→Closed, Approver, notes set?</text>
+<path d="M393 155 H227" class="ln" marker-end="url(#ar)"/><text x="260" y="170" class="m">allowed / refused (409, 403)</text>
+<rect x="215" y="185" width="360" height="100" rx="10" class="bg" style="fill-opacity:.5"/><text x="228" y="203" class="b">One transaction</text>
+<path d="M225 222 H563" class="ln" marker-end="url(#ar)"/><text x="235" y="216" class="m">4 repository saves Car (RowVersion)</text>
+<text x="235" y="244" class="m">5 insert CarHistory + 6 insert Outbox rows</text><text x="235" y="268" class="m">COMMIT (or rollback everything)</text>
+<path d="M223 305 H67" class="ln" marker-end="url(#ar)"/><text x="75" y="298" class="m">200 OK / 409 "CAR changed, reload"</text>
+<path d="M735 325 H567" class="ln" marker-end="url(#ar)"/><text x="580" y="318" class="m">7 poll due rows</text>
+<text x="580" y="350" class="m">8 send email (fake in tests), retry with back-off</text><text x="580" y="370" class="m">failure never touches step 4</text></svg></div></section>
+
+<section id="sec"><h2><span>8</span>Security: defence in layers</h2>
+<p class="lead">Gates G1 to G5 cap the score at 40 to 50 if broken, so they come first.</p>
+<div class="grid">
+<div class="card"><span class="tag t-r">G1</span><h3>Auth on every /api/*</h3><p>Fallback policy denies anonymous. Sign-in lives outside <code>/api/*</code>. An endpoint-security test scans all routes.</p></div>
+<div class="card"><span class="tag t-r">G1</span><h3>Role + ownership</h3><p>Policies plus resource checks ("is this the assigned owner?"). User identity from the session, never the body.</p></div>
+<div class="card"><span class="tag t-r">G2</span><h3>No secrets</h3><p><code>dotnet user-secrets</code>, <code>DefaultAzureCredential</code>. Scan history before the deadline.</p></div>
+<div class="card"><span class="tag t-r">G3</span><h3>Synthetic data</h3><p>"Acme Rockets", <code>@acme.test</code>. Nothing real in code, tests or prompts.</p></div>
+<div class="card"><span class="tag t-o">G4</span><h3>Audit</h3><p>History in same transaction, append-only, DB rights removed.</p></div>
+<div class="card"><span class="tag t-o">G5</span><h3>Safe notifications</h3><p>Redirect setting replaces every recipient outside production. No long text.</p></div>
+</div>
+<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Attachment pipeline</h3>
+<p style="margin:0;color:var(--mut)">Stream upload → size ≤ 25 MB and ≤ 20 files → extension allow-list (JPG, PNG, HEIC, PDF, DOCX, XLSX, PPTX, TXT, CSV) → <b>magic-byte check</b> → store as GUID name → SHA-256 → history row. Download only via API with <code>Content-Disposition: attachment</code> and <code>nosniff</code>. No SAS or public links.</p></div></section>
+
+<section id="api"><h2><span>9</span>API contract and Angular app</h2>
+<div class="tw"><table><tr><th>Method</th><th>Route (/api/v1)</th><th>Purpose</th></tr>
+<tr><td>GET</td><td><code>/cars</code></td><td>Paged list with status, severity, plant, owner, overdue filters</td></tr>
+<tr><td>GET</td><td><code>/cars/{id}</code></td><td>Detail, history, attachments, allowed actions</td></tr>
+<tr><td>POST</td><td><code>/cars</code></td><td>Create (Idempotency-Key)</td></tr>
+<tr><td>PUT</td><td><code>/cars/{id}</code></td><td>Edit fields (RowVersion)</td></tr>
+<tr><td>POST</td><td><code>/cars/{id}/transitions</code></td><td><code>{toStatus, comment}</code></td></tr>
+<tr><td>GET</td><td><code>/cars/summary</code></td><td>Dashboard counts</td></tr>
+<tr><td>POST/GET/DELETE</td><td><code>/cars/{id}/attachments[/{aid}]</code></td><td>Upload, download, soft delete</td></tr></table></div>
+<p class="lead" style="margin-top:8px">Errors use RFC 9457 ProblemDetails: 400 validation, 401/403 auth, 404, 409 conflict or illegal transition. OpenAPI at <code>/openapi/v1.json</code>.</p>
+<div class="grid">
+<div class="card"><h3>Angular 22 structure</h3><p><code>core/</code> (auth, http interceptors, error handler) · <code>features/dashboard|cars|car-detail</code> · <code>shared/</code> (status badge, file uploader).</p></div>
+<div class="card"><h3>Smart detail page</h3><p>Buttons come from the API's <b>allowed actions</b>. No duplicated rules. 409 shows a "reload" banner.</p></div>
+<div class="card"><h3>Accessibility</h3><p>Labels, keyboard use, status shown as text plus icon, never colour alone.</p></div></div></section>
+
+<section id="test"><h2><span>10</span>Test strategy (rules as failing tests)</h2>
+<div class="tw"><table><tr><th>Suite</th><th>Proves</th><th>Traces to</th></tr>
+<tr><td>Endpoint security</td><td>No anonymous <code>/api/*</code> route exists</td><td>G1, NFR-01</td></tr>
+<tr><td>Workflow contract</td><td>Every allowed and forbidden transition, wrong role, missing field, non-owner</td><td>T1–T8, FR-10, US-03/04</td></tr>
+<tr><td>Concurrency</td><td>Two saves → second gets 409</td><td>FR-05</td></tr>
+<tr><td>Attachments</td><td>30 MB, <code>.exe</code>, renamed PDF, no-role download, closed CAR read-only, boundaries 25 MB and 20 files</td><td>FR-50 to FR-56</td></tr>
+<tr><td>Notifications</td><td>Recipients, dedup key, no long text, redirect, sender failure does not fail action</td><td>FR-40 to FR-46</td></tr>
+<tr><td>Reminders</td><td><code>FakeTimeProvider</code> moves clock; second run adds no rows</td><td>FR-42/43</td></tr>
+<tr><td>Audit</td><td>History and change commit together; no edit endpoint</td><td>FR-20/21</td></tr></table></div>
+<div class="note">Tests use fakes and hold no email credentials. Never remove or skip a test to pass the build (−10 and gate G6 fails). Write tests from the requirements table, not from the code.</div></section>
+
+<footer>Derived from the CAR hackathon documents 01–06. Synthetic data only.</footer>
+</div></body></html>
