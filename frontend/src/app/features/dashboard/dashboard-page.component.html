@@ -1,0 +1,162 @@
+<main class="dashboard-page">
+  <header class="hero-card">
+    <div>
+      <p class="eyebrow">Role-based dashboard</p>
+      <h1>Welcome, {{ profile()?.displayName || 'User' }}</h1>
+      <p class="subtitle">
+        Manage corrective action requests with workflow controls, audit visibility, and secure bearer token access.
+      </p>
+    </div>
+
+    <div class="hero-card__actions">
+      <div class="context-switcher">
+        <span>Current context</span>
+        <div class="context-switcher__buttons">
+          @for (role of authSession.availableContexts(); track role) {
+            <button type="button" [class.active]="role === activeRole()" [disabled]="isSwitchingRole()" (click)="switchRole(role)">
+              {{ roleLabels[role] }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="hero-card__cta">
+        @if (canCreate()) {
+          <a routerLink="/work-orders/new" class="primary-link">Create work order</a>
+        }
+        <button type="button" class="ghost-button" (click)="logout()">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <section class="error-banner">{{ errorMessage() }}</section>
+  }
+
+  @if (isLoading()) {
+    <section class="loading-card">Loading dashboard…</section>
+  } @else {
+    <section class="summary-grid">
+      <article class="summary-tile highlight">
+        <span>Active role</span>
+        <strong>{{ activeRole() ? roleLabels[activeRole()!] : '—' }}</strong>
+      </article>
+      <article class="summary-tile">
+        <span>Overdue work orders</span>
+        <strong>{{ dashboard()?.overdueCount ?? 0 }}</strong>
+      </article>
+      <article class="summary-tile">
+        <span>Visible work orders</span>
+        <strong>{{ totalCount() }}</strong>
+      </article>
+      <article class="summary-tile">
+        <span>Available contexts</span>
+        <strong>{{ authSession.availableContexts().length }}</strong>
+      </article>
+    </section>
+
+    <section class="counts-layout">
+      <article class="card">
+        <div class="card__header">
+          <h2>Status overview</h2>
+          <button type="button" class="ghost-button" (click)="refresh()">Refresh</button>
+        </div>
+        <div class="badge-grid">
+          @for (item of dashboard()?.statusCounts ?? []; track item.status) {
+            <div class="badge-card">
+              <span>{{ statusLabels[item.status] }}</span>
+              <strong>{{ item.count }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__header">
+          <h2>Severity overview</h2>
+        </div>
+        <div class="badge-grid">
+          @for (item of dashboard()?.severityCounts ?? []; track item.severity) {
+            <div class="badge-card severity-card">
+              <span>{{ severityLabels[item.severity] }}</span>
+              <strong>{{ item.count }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="card filters-card">
+      <div class="card__header">
+        <h2>Work-order queue</h2>
+        <span>{{ totalCount() }} items</span>
+      </div>
+
+      <div class="filters-grid">
+        <label>
+          <span>Status</span>
+          <select [(ngModel)]="filters.status">
+            <option value="">All statuses</option>
+            @for (status of statusOptions; track status) {
+              <option [value]="status">{{ statusLabels[status] }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Severity</span>
+          <select [(ngModel)]="filters.severity">
+            <option value="">All severities</option>
+            @for (severity of severityOptions; track severity) {
+              <option [value]="severity">{{ severityLabels[severity] }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Plant</span>
+          <input [(ngModel)]="filters.plant" placeholder="Filter by plant" />
+        </label>
+
+        <label>
+          <span>Search</span>
+          <input [(ngModel)]="filters.search" placeholder="Number, title, or issue" />
+        </label>
+      </div>
+
+      <div class="filters-actions">
+        <button type="button" class="primary-button" (click)="applyFilters()">Apply filters</button>
+        <button type="button" class="ghost-button" (click)="resetFilters()">Reset</button>
+      </div>
+
+      <div class="table-list">
+        @for (item of listItems(); track item.id) {
+          <a class="table-row" [routerLink]="['/work-orders', item.id]">
+            <div>
+              <strong>{{ item.number }}</strong>
+              <p>{{ item.title }}</p>
+            </div>
+            <div>
+              <span>Status</span>
+              <strong>{{ statusLabels[item.status] }}</strong>
+            </div>
+            <div>
+              <span>Severity</span>
+              <strong>{{ severityLabels[item.severity] }}</strong>
+            </div>
+            <div>
+              <span>Plant</span>
+              <strong>{{ item.plant }}</strong>
+            </div>
+            <div>
+              <span>Due</span>
+              <strong>{{ item.dueDate ? (item.dueDate | date: 'mediumDate') : 'Not set' }}</strong>
+            </div>
+          </a>
+        } @empty {
+          <div class="empty-state">No work orders match the current dashboard filter.</div>
+        }
+      </div>
+    </section>
+  }
+</main>

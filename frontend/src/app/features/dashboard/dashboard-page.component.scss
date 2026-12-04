@@ -1,0 +1,252 @@
+:host {
+  display: block;
+}
+
+.dashboard-page {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.hero-card,
+.card,
+.summary-tile,
+.loading-card,
+.error-banner {
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.hero-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(37, 99, 235, 0.85));
+  color: white;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.subtitle {
+  margin-top: 0.75rem;
+  max-width: 46rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-card__actions {
+  display: grid;
+  gap: 1rem;
+  min-width: 18rem;
+}
+
+.context-switcher,
+.hero-card__cta {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.context-switcher span {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.context-switcher__buttons,
+.filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.context-switcher__buttons button,
+.primary-button,
+.ghost-button,
+.primary-link {
+  border-radius: 999px;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  border: 0;
+}
+
+.context-switcher__buttons button,
+.ghost-button {
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+}
+
+.context-switcher__buttons button.active,
+.primary-button,
+.primary-link {
+  background: linear-gradient(90deg, #38bdf8, #8b5cf6);
+  color: white;
+}
+
+.primary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-grid,
+.counts-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.summary-tile,
+.loading-card,
+.error-banner,
+.card {
+  padding: 1.25rem;
+}
+
+.summary-tile {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.summary-tile span,
+.badge-card span,
+.table-row span,
+.filters-grid span {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.summary-tile strong,
+.badge-card strong,
+.table-row strong {
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+.summary-tile.highlight {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.18), rgba(168, 85, 247, 0.18));
+}
+
+.counts-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.badge-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.badge-card {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(241, 245, 249, 0.8);
+}
+
+.severity-card {
+  background: linear-gradient(135deg, rgba(254, 240, 138, 0.45), rgba(192, 132, 252, 0.22));
+}
+
+.filters-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: white;
+}
+
+.table-list {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.table-row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 2.2fr repeat(4, minmax(0, 1fr));
+  align-items: center;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+}
+
+.table-row p {
+  margin-top: 0.25rem;
+  color: #475569;
+}
+
+.empty-state {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(248, 250, 252, 0.9);
+  color: #475569;
+}
+
+.error-banner {
+  color: #991b1b;
+  background: rgba(254, 226, 226, 0.95);
+}
+
+@media (max-width: 1080px) {
+  .summary-grid,
+  .counts-layout,
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-page {
+    padding: 1rem;
+  }
+
+  .hero-card {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .summary-grid,
+  .counts-layout,
+  .filters-grid,
+  .table-row {
+    grid-template-columns: 1fr;
+  }
+}

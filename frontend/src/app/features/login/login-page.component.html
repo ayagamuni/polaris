@@ -1,0 +1,58 @@
+<main class="login-page">
+  <section class="login-page__hero">
+    <p class="eyebrow">Polaris corrective action requests</p>
+    <h1>Login to manage CAR work orders with secure JWT bearer access.</h1>
+    <p class="summary">
+      Sign in with your backend-managed username and password. Your role context is assigned by the server,
+      verified from the database, and applied automatically without any role selection on this screen.
+    </p>
+
+    <div class="hero-cards">
+      <article>
+        <span>Initiator</span>
+        <p>Create work orders, update drafts, and manage draft attachments.</p>
+      </article>
+      <article>
+        <span>Owner</span>
+        <p>Record containment, RCA, corrective actions, and switch to initiator work when allowed.</p>
+      </article>
+      <article>
+        <span>Approver</span>
+        <p>Review, reassign, close, cancel, send back, and soft delete with full history retained.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="login-card">
+    <div>
+      <p class="eyebrow">Secure sign-in</p>
+      <h2>Welcome back</h2>
+      <p class="supporting">Bearer tokens are stored client-side and sent only in the Authorization header.</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+      <label>
+        <span>Username</span>
+        <input type="text" formControlName="userName" autocomplete="username" placeholder="Enter your username" />
+      </label>
+
+      <label>
+        <span>Password</span>
+        <input type="password" formControlName="password" autocomplete="current-password" placeholder="Enter your password" />
+      </label>
+
+      @if (errorMessage()) {
+        <p class="form-error">{{ errorMessage() }}</p>
+      }
+
+      <button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <footer>
+      <span>Need seeded local users?</span>
+      <a routerLink="/login">Use backend seed accounts from the README.</a>
+    </footer>
+  </section>
+</main>

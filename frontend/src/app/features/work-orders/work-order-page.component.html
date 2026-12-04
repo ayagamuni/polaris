@@ -1,0 +1,352 @@
+<main class="work-order-page">
+  <button type="button" class="back-link" (click)="returnToDashboard()">← Back to dashboard</button>
+
+  @if (errorMessage()) {
+    <section class="error-banner">
+      <strong>Something needs attention.</strong>
+      <span>{{ errorMessage() }}</span>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <section class="state-card">
+      <h1>Loading work order...</h1>
+      <p>Please wait while the latest details, workflow actions, assignments, attachments, and history are loaded.</p>
+    </section>
+  } @else {
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Polaris CAR workspace</p>
+        <h1>{{ pageTitle() }}</h1>
+        <p>{{ pageSubtitle() }}</p>
+      </div>
+
+      <div class="header-summary">
+        <article>
+          <span>Role context</span>
+          <strong>{{ activeRoleLabel() }}</strong>
+        </article>
+
+        @if (workOrder(); as detail) {
+          <article>
+            <span>Status</span>
+            <strong>{{ statusLabels[detail.status] }}</strong>
+          </article>
+          <article>
+            <span>Severity</span>
+            <strong>{{ severityLabels[detail.severity] }}</strong>
+          </article>
+        }
+      </div>
+    </header>
+
+    <section class="content-grid">
+      <form class="editor-card" [formGroup]="workOrderForm" (ngSubmit)="saveWorkOrder()" novalidate>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Issue details</p>
+            <h2>{{ isNew() ? 'Create draft' : 'Edit work order' }}</h2>
+          </div>
+
+          @if (workOrder(); as detail) {
+            <span class="work-order-number">{{ detail.number }}</span>
+          }
+        </div>
+
+        <div class="form-grid">
+          <label class="field field--full">
+            <span>Title</span>
+            <input type="text" formControlName="title" placeholder="Describe the issue clearly" />
+          </label>
+
+          <label class="field field--full">
+            <span>Description</span>
+            <textarea formControlName="description" rows="5" placeholder="Explain the problem, impact, and current situation"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Source</span>
+            <select formControlName="source">
+              @for (source of sourceOptions; track source) {
+                <option [value]="source">{{ sourceLabels[source] }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Severity</span>
+            <select formControlName="severity">
+              @for (severity of severityOptions; track severity) {
+                <option [value]="severity">{{ severityLabels[severity] }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Plant</span>
+            <input type="text" formControlName="plant" placeholder="Plant or location" />
+          </label>
+
+          <label class="field">
+            <span>Line</span>
+            <input type="text" formControlName="line" placeholder="Line or cell" />
+          </label>
+
+          <label class="field">
+            <span>Part number</span>
+            <input type="text" formControlName="partNumber" placeholder="Part number or reference" />
+          </label>
+
+          <label class="field">
+            <span>Due date</span>
+            <input type="date" formControlName="dueDate" />
+          </label>
+
+          @if (showOwnerWorkflowFields()) {
+            <label class="field">
+              <span>Owner</span>
+              <select formControlName="ownerId">
+                <option value="">Auto assign / not set</option>
+                @for (owner of ownerOptions(); track owner.id) {
+                  <option [value]="owner.id">{{ owner.displayName }} · {{ owner.email }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Approver</span>
+              <select formControlName="approverId">
+                <option value="">Auto assign / not set</option>
+                @for (approver of approverOptions(); track approver.id) {
+                  <option [value]="approver.id">{{ approver.displayName }} · {{ approver.email }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="field field--full">
+              <span>Containment</span>
+              <textarea formControlName="containmentAction" rows="4" placeholder="Capture containment actions taken by the owner"></textarea>
+            </label>
+
+            <label class="field field--full">
+              <span>Root cause analysis</span>
+              <textarea formControlName="rootCause" rows="4" placeholder="Document the verified root cause"></textarea>
+            </label>
+
+            <label class="field field--full">
+              <span>Corrective action plan</span>
+              <textarea formControlName="correctiveActionPlan" rows="4" placeholder="Describe corrective actions and owners"></textarea>
+            </label>
+
+            <label class="field field--full">
+              <span>Verification notes</span>
+              <textarea formControlName="verificationNotes" rows="4" placeholder="Record verification evidence before close"></textarea>
+            </label>
+          }
+        </div>
+
+        <div class="form-actions">
+          @if (canSave()) {
+            <button type="submit" class="button button--primary" [disabled]="isSaving()">
+              {{ isSaving() ? 'Saving…' : (isNew() ? 'Create draft' : 'Save changes') }}
+            </button>
+          }
+          <button type="button" class="button button--secondary" (click)="returnToDashboard()">Back to dashboard</button>
+        </div>
+      </form>
+
+      <aside class="side-column">
+        @if (workOrder(); as detail) {
+          <section class="panel-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Workflow ownership</p>
+                <h2>Assignments</h2>
+              </div>
+            </div>
+
+            <dl class="definition-list">
+              <div>
+                <dt>Initiator</dt>
+                <dd>{{ detail.initiator.displayName }}<span>{{ detail.initiator.email }}</span></dd>
+              </div>
+              <div>
+                <dt>Owner</dt>
+                <dd>
+                  {{ detail.owner?.displayName ?? 'No owner assigned' }}
+                  <span>{{ detail.owner?.email ?? 'No owner selected yet' }}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Approver</dt>
+                <dd>
+                  {{ detail.approver?.displayName ?? 'No approver assigned' }}
+                  <span>{{ detail.approver?.email ?? 'No approver selected yet' }}</span>
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="panel-card workflow-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Workflow actions</p>
+                <h2>Move the record</h2>
+              </div>
+            </div>
+
+            <p class="supporting-text">
+              Save field updates before moving the record. Send back and cancel actions require a comment. Close requires verification notes.
+            </p>
+
+            <label class="field field--full">
+              <span>Workflow comment</span>
+              <textarea
+                rows="3"
+                [ngModel]="actionComment()"
+                (ngModelChange)="actionComment.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Enter the workflow comment when needed"
+              ></textarea>
+            </label>
+
+            @if (availableActions().length === 0) {
+              <p class="empty-message">No workflow actions are currently available for your active role and this work-order state.</p>
+            } @else {
+              <div class="action-list">
+                @for (action of availableActions(); track action.key) {
+                  <button
+                    type="button"
+                    class="button button--ghost"
+                    (click)="handleAction(action)"
+                    [disabled]="!!activeAction() || isSaving()"
+                  >
+                    {{ activeAction() === action.key ? 'Working…' : action.label }}
+                    @if (requiresActionComment(action.key)) {
+                      <span class="button-note">Comment required</span>
+                    }
+                  </button>
+                }
+              </div>
+            }
+
+            @if (canSoftDelete()) {
+              <label class="field field--full delete-field">
+                <span>Soft delete reason</span>
+                <textarea
+                  rows="3"
+                  [ngModel]="deleteReason()"
+                  (ngModelChange)="deleteReason.set($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Explain why this work order is being deleted"
+                ></textarea>
+              </label>
+            }
+          </section>
+
+          <section class="panel-card attachments-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Attachments</p>
+                <h2>Draft evidence</h2>
+              </div>
+            </div>
+
+            <p class="supporting-text">
+              Only the initiator can add or remove attachments while the work order remains in draft. Each file can be up to {{ maxAttachmentMb }} MB.
+            </p>
+
+            @if (canUploadAttachments()) {
+              <label class="upload-box">
+                <input type="file" (change)="uploadAttachment($event)" [disabled]="isUploadingAttachment()" />
+                <span>{{ isUploadingAttachment() ? 'Uploading file…' : 'Choose a file to upload' }}</span>
+              </label>
+            }
+
+            @if (attachmentError()) {
+              <p class="form-error">{{ attachmentError() }}</p>
+            }
+
+            @if (detail.attachments.length === 0) {
+              <p class="empty-message">No attachments are linked to this work order yet.</p>
+            } @else {
+              <div class="attachment-list">
+                @for (attachment of detail.attachments; track attachment.id) {
+                  <article>
+                    <div>
+                      <strong>{{ attachment.fileName }}</strong>
+                      <p>
+                        {{ attachment.uploadedBy }} · {{ attachment.sizeBytes / 1024 | number: '1.0-0' }} KB · {{ attachment.uploadedAtUtc | date: 'medium' }}
+                      </p>
+                    </div>
+                    <div class="attachment-actions">
+                      <button type="button" class="button button--secondary" (click)="downloadAttachment(attachment)">Download</button>
+                      @if (attachment.canDelete) {
+                        <button
+                          type="button"
+                          class="button button--danger"
+                          (click)="deleteAttachment(attachment)"
+                          [disabled]="activeAction() === 'attachment-' + attachment.id"
+                        >
+                          {{ activeAction() === 'attachment-' + attachment.id ? 'Deleting…' : 'Delete' }}
+                        </button>
+                      }
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </section>
+
+          <section class="panel-card history-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Audit history</p>
+                <h2>Every change retained</h2>
+              </div>
+            </div>
+
+            @if (detail.history.length === 0) {
+              <p class="empty-message">No history entries are available yet.</p>
+            } @else {
+              <div class="history-list">
+                @for (entry of detail.history; track entry.id) {
+                  <article>
+                    <header>
+                      <strong>{{ entry.action }}</strong>
+                      <span>{{ entry.timestampUtc | date: 'medium' }}</span>
+                    </header>
+                    <p>{{ entry.userName }}{{ entry.actorRole ? ' · ' + roleLabels[entry.actorRole] : '' }}</p>
+                    @if (entry.comment) {
+                      <p class="history-comment">{{ entry.comment }}</p>
+                    }
+                    @if (entry.fromStatus || entry.toStatus) {
+                      <p class="history-meta">{{ entry.fromStatus ?? '—' }} → {{ entry.toStatus ?? '—' }}</p>
+                    }
+                    @if (entry.field) {
+                      <p class="history-meta">{{ entry.field }} changed from {{ entry.oldValue ?? '—' }} to {{ entry.newValue ?? '—' }}</p>
+                    }
+                  </article>
+                }
+              </div>
+            }
+          </section>
+        } @else {
+          <section class="panel-card empty-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Next steps</p>
+                <h2>Draft workflow</h2>
+              </div>
+            </div>
+            <ul>
+              <li>Create the draft with the issue details and part information.</li>
+              <li>Save the record to unlock the live work-order number and assignment controls.</li>
+              <li>Submit the draft when it is ready so owner and approver assignment can happen automatically.</li>
+            </ul>
+          </section>
+        }
+      </aside>
+    </section>
+  }
+</main>

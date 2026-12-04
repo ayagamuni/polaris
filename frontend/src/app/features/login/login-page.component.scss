@@ -1,0 +1,148 @@
+:host {
+  display: block;
+}
+
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.2fr minmax(22rem, 28rem);
+  gap: 2rem;
+  align-items: center;
+  padding: 3rem clamp(1.25rem, 3vw, 3rem);
+}
+
+.login-page__hero,
+.login-card {
+  border-radius: 2rem;
+  padding: clamp(1.5rem, 3vw, 3rem);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+}
+
+.login-page__hero {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(37, 99, 235, 0.84));
+  color: white;
+}
+
+.login-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  display: grid;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  max-width: 12ch;
+}
+
+h2 {
+  font-size: 1.85rem;
+}
+
+.summary,
+.supporting {
+  margin: 1rem 0 0;
+  line-height: 1.7;
+}
+
+.hero-cards {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.hero-cards article {
+  padding: 1rem 1.1rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.hero-cards span {
+  display: inline-block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.hero-cards p {
+  margin: 0;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+input {
+  padding: 0.95rem 1rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  background: white;
+}
+
+input:focus {
+  outline: 2px solid rgba(59, 130, 246, 0.35);
+  border-color: #3b82f6;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.95rem 1.1rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(90deg, #2563eb, #9333ea);
+}
+
+button:disabled {
+  opacity: 0.7;
+}
+
+.form-error {
+  margin: 0;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+footer a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+}
