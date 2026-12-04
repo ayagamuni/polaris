@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PolarisCar.Api/PolarisCar.Api.csproj" />
+    <Project Path="src/PolarisCar.Application/PolarisCar.Application.csproj" />
+    <Project Path="src/PolarisCar.Domain/PolarisCar.Domain.csproj" />
+    <Project Path="src/PolarisCar.Infrastructure/PolarisCar.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PolarisCar.Api.Tests/PolarisCar.Api.Tests.csproj" />
+    <Project Path="tests/PolarisCar.Domain.Tests/PolarisCar.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
